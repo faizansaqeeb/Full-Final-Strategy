@@ -1,0 +1,64 @@
+//@version=4
+study("Kev_Ind + Baekdoo Compression", overlay=true)
+
+// =========================
+// EMA (UNCHANGED)
+// =========================
+plot(ema(close, 9),   color=#FF7000, linewidth=1, title="9 Day EMA")
+plot(ema(close, 21),  color=#0088FA, linewidth=1, title="21 Day EMA")
+plot(ema(close, 50),  color=#FA00D0, linewidth=1, title="50 Day EMA")
+plot(ema(close, 200), color=#74ff2e, linewidth=1, title="200 Day EMA")
+
+// =========================
+// SMA (UNCHANGED LOGIC)
+// =========================
+len1 = input(9, minval=1, title="SMA 9")
+src1 = input(close, title="SMA Source 9")
+out1 = sma(src1, len1)
+plot(out1, title="SMA 9", color=color.yellow, linewidth=1)
+
+// =========================
+// BAEKDOO COMPRESSION (v4)
+// =========================
+disparity(period) =>
+    close / ema(close, period) * 100
+
+ratio = input(105)
+
+A5   = disparity(5)
+A10  = disparity(10)
+A15  = disparity(15)
+A20  = disparity(20)
+A25  = disparity(25)
+A30  = disparity(30)
+A35  = disparity(35)
+A40  = disparity(40)
+A45  = disparity(45)
+A50  = disparity(50)
+A55  = disparity(55)
+A60  = disparity(60)
+A65  = disparity(65)
+A70  = disparity(70)
+A75  = disparity(75)
+A80  = disparity(80)
+A85  = disparity(85)
+A90  = disparity(90)
+A95  = disparity(95)
+A100 = disparity(100)
+
+MAXA = max(A5, max(A10, max(A15, max(A20, max(A25, max(A30, max(A35, max(A40, max(A45, max(A50, max(A55, max(A60, max(A65, max(A70, max(A75, max(A80, max(A85, max(A90, max(A95, A100)))))))))))))))))))
+MINA = min(A5, min(A10, min(A15, min(A20, min(A25, min(A30, min(A35, min(A40, min(A45, min(A50, min(A55, min(A60, min(A65, min(A70, min(A75, min(A80, min(A85, min(A90, min(A95, A100)))))))))))))))))))
+
+compression = MAXA / MINA * 100 < ratio
+
+up   = valuewhen(compression, ema(close, 50) * MAXA / 100, 1)
+down = valuewhen(compression, ema(close, 50) * MINA / 100, 1)
+
+boxup   = plot(up, color=color.green, transp=70)
+boxdown = plot(down, color=color.green, transp=70)
+fill(boxup, boxdown, color=color.green, transp=85)
+
+// =========================
+// BREAKOUT TRIANGLE (SINGLE LINE – v4 SAFE)
+// =========================
+plotshape(crossover(close, up) and volume > highest(volume[1], 60) * 5 ? close : na, style=shape.triangleup, location=location.belowbar, color=color.green, size=size.small)
